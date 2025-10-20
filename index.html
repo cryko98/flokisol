@@ -179,25 +179,7 @@
                 </div>
             </div>
 
-            <!-- NEW: Metrics Panel - Full Width at the bottom of the section --><div id="metrics-panel" class="w-full mt-8 p-6 bg-x-card/70 rounded-2xl border-4 border-primary-white shadow-xl shadow-primary-white/50">
-                <h3 class="text-xl font-extrabold text-primary-white mb-4 text-center">LIVE TOKEN METRICS (2 MINUTE REFRESH)</h3>
-                <!-- Full width, 3 column grid for longitudinal display. Divides separate metrics. --><div class="grid grid-cols-2 gap-4 md:grid-cols-3 text-center text-sm md:text-base divide-x divide-x-x-grey"> 
-                    <!-- Market Cap --><div class="p-2">
-                        <p class="text-x-grey uppercase text-xs">Market Cap</p>
-                        <p id="metric-mc" class="text-xl font-bold text-primary-white">--</p>
-                    </div>
-                    <!-- 24h Volume --><div class="p-2">
-                        <p class="text-x-grey uppercase text-xs">24H Volume</p>
-                        <p id="metric-volume" class="text-xl font-bold text-primary-white">--</p>
-                    </div>
-                    <!-- Liquidity --><div class="p-2">
-                        <p class="text-x-grey uppercase text-xs">Liquidity</p>
-                        <p id="metric-liquidity" class="text-xl font-bold text-primary-white">--</p>
-                    </div>
-                </div>
-            </div>
-
-        </section>
+            <!-- REMOVED: Metrics Panel was here. --></section>
 
         <!-- Featured Post Section (Embedded Tweet) - STRONG HIGHLIGHT --><section id="featured-post" class="mb-16 pt-10 border-t-4 border-primary-white">
             <div class="text-center mb-8">
@@ -283,84 +265,11 @@
 
     <!-- Twitter Widgets Script for embedding the tweet --><script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
-    <!-- JavaScript for Copy Functionality and Metrics --><script>
+    <!-- JavaScript for Copy Functionality --><script>
         // Define the token address globally for the copy function - UPDATED SOLANA ADDRESS
         const TOKEN_ADDRESS = 'HSDME1UvMj8gWUn5PyaoKQEaVWutsAg6E9QHcZKczqL3';
         const ORIGINAL_COPY_ICON = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V5"></path></svg>`;
         const COPIED_ICON = `<svg class="w-4 h-4 text-primary-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
-
-        // Dexscreener API endpoint configuration - Using a CORS Proxy to ensure reliable fetching
-        const DEXSCREENER_API_BASE = 'https://api.dexscreener.com/latest/dex/pairs/solana/HSDME1UvMj8gWUn5PyaoKQEaVWutsAg6E9QHcZKczqL3'; 
-        const CORS_PROXY_URL = 'https://corsproxy.io/?'; 
-        // Full proxied URL
-        const DEXSCREENER_API_URL = CORS_PROXY_URL + encodeURIComponent(DEXSCREENER_API_BASE);
-
-
-        // Helper function to format large numbers (e.g., 1,234,567 -> $1.23M)
-        function formatNumber(num) {
-            if (typeof num !== 'number' || !isFinite(num)) {
-                return '--';
-            }
-            if (num >= 1000000000) {
-                return (num / 1000000000).toFixed(2) + 'B';
-            }
-            if (num >= 1000000) {
-                return (num / 1000000).toFixed(2) + 'M';
-            }
-            if (num >= 1000) {
-                return (num / 1000).toFixed(1) + 'K';
-            }
-            return num.toFixed(0);
-        }
-
-        // Function to update the DOM with the provided data or failure state
-        function updateMetrics(mc, volume, liquidity) {
-            const mcText = (mc) ? '$' + formatNumber(mc) : '--';
-            const volText = (volume) ? '$' + formatNumber(volume) : '--';
-            const liqText = (liquidity) ? '$' + formatNumber(liquidity) : '--';
-
-            document.getElementById('metric-mc').textContent = mcText;
-            document.getElementById('metric-volume').textContent = volText;
-            document.getElementById('metric-liquidity').textContent = liqText;
-        }
-        
-        // --- REAL API FETCHING LOGIC (NO SIMULATED FALLBACK) ---
-        async function fetchData() {
-            try {
-                // 1. Attempt to fetch real data using the CORS proxy
-                const response = await fetch(DEXSCREENER_API_URL);
-                if (!response.ok) throw new Error('API response not OK or proxy failed to fetch data.');
-                
-                const json = await response.json();
-                const pair = json.pairs ? json.pairs[0] : null;
-
-                // 2. Data integrity check: Ensure 'pair' and necessary nested properties exist
-                if (pair && pair.marketCap && pair.volume && pair.liquidity) {
-                    
-                    // Extract and update real data
-                    updateMetrics(pair.marketCap, pair.volume.h24, pair.liquidity.usd);
-                    console.log("Token metrics updated with REAL data (Solana).");
-                    return; 
-                } else {
-                    // If response was OK but pair data is bad/missing, trigger failure
-                    throw new Error('Pair data structure invalid or missing in API response.');
-                }
-            } catch (error) {
-                // 3. Set all metrics to '--' if the API call fails (CORS/Proxy/Data Error).
-                updateMetrics(null, null, null); 
-                console.warn(`Token data fetch failed (CORS proxy attempt): ${error.message}. Metrics set to unavailable ('--').`);
-            }
-        }
-
-        // Initialize metrics and set the 2-minute interval
-        function initMetrics() {
-            // Run immediately on load
-            fetchData();
-
-            // Refresh every 2 minutes (120,000 milliseconds)
-            setInterval(fetchData, 120000);
-        }
-
 
         function copyAddress() {
             const copyButton = document.getElementById('header-copy-btn');
@@ -384,11 +293,6 @@
         function scrollToChart() {
             document.getElementById('chart').scrollIntoView({ behavior: 'smooth' });
         }
-
-        // Initialize metrics on initial load
-        document.addEventListener('DOMContentLoaded', () => {
-            initMetrics();
-        });
     </script>
 
 </body>
